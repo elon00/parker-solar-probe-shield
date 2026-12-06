@@ -1,11 +1,15 @@
-import LeanVerify.Types
-
+import LeanVerify.State
 namespace LeanVerify
+def parker_solar_probe_shieldMint (st : ContractState) (amount msgValue : Nat) : Option ContractState :=
+  if st.locked != 1 then none
+  else if amount = 0 then none
+  else if msgValue < amount * parker_solar_probe_shieldUnitCostWei then none
+  else if st.totalSupply + amount > parker_solar_probe_shieldMaxCap then none
+  else some { st with
+    totalSupply := st.totalSupply + amount,
+    senderBalance := st.senderBalance + amount }
 
-def withdraw (w : Wallet) (amount : Nat) : Wallet :=
-  { balance := w.balance - amount }
-
-def deposit (w : Wallet) (amount : Nat) : Wallet :=
-  { balance := w.balance + amount }
-
+def parker_solar_probe_shieldAcceptOwner (st : ContractState) (caller : Nat) : Option ContractState :=
+  if caller = 0 || caller != st.pendingOwner then none
+  else some { st with owner := caller, pendingOwner := 0 }
 end LeanVerify
